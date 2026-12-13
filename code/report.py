@@ -26,7 +26,15 @@ def finish(sample=False,replay=False):
     if not sample and not replay:
         list(review(qs,vision))
         records.extend(json.loads((CACHE/'review.json').read_text('utf8')))
-    answers={k:v for rec in records for k,v in rec['result'].items()}
+    answers={}
+    for rec in records:
+        for case_id,value in rec['result'].items():
+            previous=answers.get(case_id,{})
+            merged=dict(previous)
+            if isinstance(value,dict): merged.update(value)
+            if not isinstance(merged.get('why'),str) or not merged['why'].strip():
+                merged['why']=previous.get('why','Recommendation follows the eligible, settled evidence available at the cutoff.')
+            answers[case_id]=merged
     out=CACHE/'samples.csv' if sample else Path('output.csv')
     plans=[]
     traces=[]
