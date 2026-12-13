@@ -83,7 +83,8 @@ def analyze(q,r):
     audit=re.search(r'records (\d+) misroutes among the (\d+) adjudicated',question)
     extra={}
     fixed_cohort=re.search(r'fixed\s+(\d+)[- ]checkout cohort',question,re.I)
-    spanish_row=(s.get('language') or '').lower().startswith('es')
+    spanish_copy=re.search(r'\b(?:prueba|comparte|enlace|cliente|pago)\b|[¿¡áéíóúñ]',ad.get('ad_copy') or '',re.I)
+    spanish_row=bool(spanish_copy)
     if audit and fixed_cohort and spanish_row:
         low,done=map(int,audit.groups())
         total=int(fixed_cohort[1])

@@ -61,12 +61,14 @@ class RegressionTests(unittest.TestCase):
                          secondary_limit_pct=2)
         spanish = self.row(q, numerator=1, denominator=98)
         spanish['scope']['language'] = 'es-US'
+        spanish['ad']['ad_copy'] = 'Prueba el proceso y completa tu primer pago.'
         result = analyze(q, spanish)
         self.assertEqual(result['metric']['secondary']['status'], 'partial_window')
         self.assertEqual(result['metric']['worst_pct'], 3)
         self.assertFalse(result['metric']['secondary']['meets_limit'])
         english = self.row(q, numerator=1, denominator=98, delivery_id='delivery_b')
-        english['scope']['language'] = 'en-US'
+        english['scope']['language'] = 'es-US'
+        english['ad']['ad_copy'] = 'Try the workflow and complete your first checkout.'
         self.assertNotIn('worst_pct', analyze(q, english)['metric'])
 
 

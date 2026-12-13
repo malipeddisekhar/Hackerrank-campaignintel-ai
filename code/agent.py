@@ -4,7 +4,7 @@ from model import infer,compact,CACHE
 
 PROMPT="""You are a marketing analyst calling tools. Each case independently returns an object:
 {"why":"brief specific client answer","exclude":[],"creative":["ad_id","element","reference","change"],"test":["control","challenger","single varied factor","controls","decision rule"]}.
-Only why required. Use exclude tool with delivery IDs ONLY when mandatory creative, measurement, or request rules disqualify an otherwise bookable option. Allocation tool reranks remaining eligible choices. Default [].
+Only why required. Apply metric operators literally, so equality passes a <= limit. Apply a special audit note to the named delivery and creative arm, not every ad sharing its audience-language setting. Use exclude tool with delivery IDs ONLY when mandatory creative, measurement, or request rules disqualify an otherwise bookable option. Allocation tool reranks remaining eligible choices. Default [].
 Answer every special question concisely including numerical comparisons, caveats and evidence needed to change decision. Explain draft spend, avoid unsupported causal claims. Peer evidence never funds client. Distinguish full ads vs isolated factors. For proposed tests or creative questions call creative tool with exact copy or visible detail (time in seconds for video from supplied observations within actual played bounds), and test tool where requested or useful. Include actual alternative wording, controls and switch criterion. Never invent visuals, names, audio, dates or IDs. Omit irrelevant optional keys. No markdown.
 Delivery arrays = [ad,scope,spend,qualifying count,secondary numerator,denominator,days,settlement,primary value,secondary %,pass,ad cap,terms,impressions,clicks,interactions,funnel events,segments(start ms,end ms,initial,final,CTA),experiment,projections]. Scope arrays = [region,eligible,cap,audience,language,channel,os]. Catalog arrays = [brand,copy,CTA,visual]."""
 def observations():
@@ -53,7 +53,7 @@ def run_batches(qs,size,vision):
 
 def render(q,rows,answer,vision):
     plan,left=allocate(q,rows,answer.get('exclude') or [])
-    refs={q['case_id']:f"{q['budget_usd']} USD for {q['success_event']} as of {q['as_of']}",q['campaign_id']:briefs[q['campaign_id']].splitlines()[0]}
+    refs={q['case_id']:f"Request and audit note: {q['question']} Budget USD {q['budget_usd']}; outcome {q['success_event']}; cutoff {q['as_of']}",q['campaign_id']:briefs[q['campaign_id']].splitlines()[0]}
     metrics=[]
     for r in rows:
         s,a,d,o,b,l=[r[k] for k in ('scope','ad','d','outcome','secondary','limit')]
@@ -84,9 +84,17 @@ def render(q,rows,answer,vision):
             prop.update(quotes[0])
             if len(quotes)>1: prop['alternatives']=quotes[1:]
         comparisons.append(prop)
+    rationale=' '.join(answer['why'].split())
+    missing=[x for x in plan if x['ad_variant_id'] not in rationale]
+    if missing:
+        funded=[]
+        for x in missing:
+            scope=next((r['scope'] for r in rows if r['scope']['scope_id']==x['scope']['scope_id']),{})
+            funded.append(f"${x['allocation_usd']:.2f} to {x['ad_variant_id']} in {scope.get('region','the approved scope')}.")
+        rationale+=' Funded placement summary. '+' '.join(funded)
     return dict(case_id=q['case_id'],allocations_json=plan,unallocated_budget_usd=left,decision_metrics_json=metrics,
         creative_recommendations_json=creative,comparisons_json=comparisons,
-        evidence_refs_json=[dict(source_id=k,detail=v) for k,v in refs.items()],rationale=' '.join(answer['why'].split()))
+        evidence_refs_json=[dict(source_id=k,detail=v) for k,v in refs.items()],rationale=rationale)
 
 
 

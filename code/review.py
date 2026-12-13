@@ -67,10 +67,12 @@ def detail_frames(path,segments):
 
 def review(qs,vision):
     from concurrent.futures import ThreadPoolExecutor,as_completed
+    import os
     groups=defaultdict(list)
     cache=CACHE/'review.json'
     prior=json.loads(cache.read_text('utf8')) if cache.exists() else []
-    done={key for record in prior for key in record.get('result',{})}
+    force={key.strip() for key in os.getenv('REVIEW_FORCE_CASES','').split(',') if key.strip()}
+    done={key for record in prior for key in record.get('result',{}) if key not in force}
     for q in qs:
         if q['case_id'] in done: continue
         rows=prepare(q)

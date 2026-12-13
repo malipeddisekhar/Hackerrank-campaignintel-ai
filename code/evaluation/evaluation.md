@@ -502,5 +502,5 @@ case_638 | PASS automated checks | 4 deliveries, 1 comparisons, USD 0.0 held
 case_639 | PASS automated checks | 4 deliveries, 1 comparisons, USD 150.0 held
 case_640 | PASS automated checks | 3 deliveries, 1 comparisons, USD 0.0 held
 case_641 | PASS automated checks | 3 deliveries, 1 comparisons, USD 0.0 held
-case_642 | PASS automated checks | 3 deliveries, 1 comparisons, USD 140.0 held
-case_643 | PASS automated checks | 3 deliveries, 1 comparisons, USD 140.0 held
+case_642 | PASS automated checks | 3 deliveries, 2 comparisons, USD 0.0 held
+case_643 | PASS automated checks | 3 deliveries, 2 comparisons, USD 0.0 held
