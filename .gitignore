@@ -5,7 +5,11 @@ log.txt
 *.zip
 /output.csv
 /agent-trace/
+/agent-trace.zip
 /submission-stage/
+/chat-transcript-stage/
+/package-check/
+/evaluation/
 code/traces/
 .env
 
